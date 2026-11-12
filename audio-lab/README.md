@@ -16,6 +16,7 @@ firmware (ver [Separarlo en su propio repositorio](#separarlo-en-su-propio-repos
 | [`tools/audiodump_to_wav.py`](tools/audiodump_to_wav.py) | Convierte el volcado de audio del reloj (líneas `AD:`) en archivos WAV |
 | [`tools/prepare_dataset.py`](tools/prepare_dataset.py) | Corta audio en clips de 1 s con el nombre que espera Edge Impulse |
 | [`tools/analyze_session.py`](tools/analyze_session.py) | Resume una sesion de prueba del reloj: ventanas por clase y alertas por minuto (para comparar modelos) |
+| [`tools/make_reference.py`](tools/make_reference.py) | Une los audios de la lista en un solo WAV de referencia (ejemplo de lista: [`docs/referencia-ejemplo.txt`](docs/referencia-ejemplo.txt)) |
 | [`.claude/skills/retrain-sound-model/SKILL.md`](.claude/skills/retrain-sound-model/SKILL.md) | Guia paso a paso para reentrenar el modelo (skill de Claude Code) |
 | `data/` | Grabaciones y clips locales. **No se sube a git** (`.gitignore`) |
 

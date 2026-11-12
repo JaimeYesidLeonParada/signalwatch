@@ -1,0 +1,33 @@
+# Ejemplo de lista para make_reference.py (copiala a audio-lab/data/referencia/referencia.txt y editala).
+# Columnas:  bloque | archivo | inicio_s | duracion_s | ganancia_db
+# Las rutas son relativas a la carpeta donde queda la lista.
+#
+# REGLA: nada de lo que aparece aqui se usa para entrenar. Las alarmas deben ser archivos que NUNCA
+# entraron al entrenamiento (ni entraran): apartalos antes de preparar el dataset.
+
+# ~20 min de voces (conversacion, entrevistas, TV, ninos hablando; espanol e ingles)
+voces | voces/video-1.mp4 | 60 | 300 |
+voces | voces/video-2.mp4 | 0  | 300 |
+voces | voces/video-3.mp4 | 0  | 300 |
+voces | voces/video-4.mp4 | 0  | 300 |
+
+# ~10 min de musica (rock pesado, rock en espanol, salsa)
+musica | musica/rock-1.mp3  | 0 | 200 |
+musica | musica/rock-es.mp3 | 0 | 200 |
+musica | musica/salsa-1.mp3 | 0 | 200 |
+
+# ~5 min de ruidos (golpes, pitidos de aparatos, risas)
+ruidos | ruidos/golpes.wav  | 0 | 100 |
+ruidos | ruidos/pitidos.wav | 0 | 100 |
+ruidos | ruidos/risas.wav   | 0 | 100 |
+
+# Alarmas reales, cada una a tres niveles (la ganancia baja el archivo; el volumen del parlante no se toca)
+ambulancia-alto  | alarmas/ambulancia.wav | 0 | 20 | 0
+ambulancia-medio | alarmas/ambulancia.wav | 0 | 20 | -10
+ambulancia-bajo  | alarmas/ambulancia.wav | 0 | 20 | -20
+bebe-alto        | alarmas/bebe.wav       | 0 | 20 | 0
+bebe-medio       | alarmas/bebe.wav       | 0 | 20 | -10
+bebe-bajo        | alarmas/bebe.wav       | 0 | 20 | -20
+p2r-alto         | alarmas/p2r.wav        | 0 | 20 | 0
+p2r-medio        | alarmas/p2r.wav        | 0 | 20 | -10
+p2r-bajo         | alarmas/p2r.wav        | 0 | 20 | -20
