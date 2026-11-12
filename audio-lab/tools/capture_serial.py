@@ -2,11 +2,11 @@
 """Guarda en un archivo todo lo que el reloj escribe por el puerto serie.
 
 El monitor de la terminal solo recuerda las ultimas lineas, y el volcado de audio
-(tools/audiodump_to_wav.py) son cientos de lineas por ventana: se perderia. Este programa las
+(audio-lab/tools/audiodump_to_wav.py) son cientos de lineas por ventana: se perderia. Este programa las
 guarda todas en un archivo.
 
-    python tools/capture_serial.py --list              # muestra los puertos disponibles
-    python tools/capture_serial.py COM7 monitor.log    # guarda lo que llega; Ctrl+C para parar
+    python audio-lab/tools/capture_serial.py --list              # muestra los puertos disponibles
+    python audio-lab/tools/capture_serial.py COM7 monitor.log    # guarda lo que llega; Ctrl+C para parar
 
 Antes de usarlo hay que CERRAR el monitor de ESP-IDF: dos programas no pueden abrir el mismo
 puerto a la vez. Necesita pyserial, que ya viene en el entorno de ESP-IDF.

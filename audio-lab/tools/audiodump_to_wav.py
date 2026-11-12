@@ -4,7 +4,7 @@
 El firmware (main/audio_diag.c, con AUDIO_DIAG_DUMP en 1) imprime por el puerto serie el audio
 que capta el microfono, en base64. Guarda la salida del monitor en un archivo de texto y:
 
-    python tools/audiodump_to_wav.py monitor.log [carpeta_de_salida]
+    python audio-lab/tools/audiodump_to_wav.py monitor.log [carpeta_de_salida]
 
 Crea un WAV mono de 16 bits por cada ventana completa (audiodump-<id>-<clase>.wav) y muestra su
 pico, su nivel medio y cuantas muestras estan saturadas. Solo usa la libreria estandar.

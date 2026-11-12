@@ -57,3 +57,8 @@ comentado paso a paso ahí.
   ui\_battery, ui\_vu, ui\_notification y ui\_alerts.
 
 \- bsp\_es8311 (audio), touch\_module, button\_module.
+
+
+\## audio-lab (separado del firmware)
+
+audio-lab/ tiene todo lo de datos de audio y entrenamiento del modelo (etiquetado, preparacion de clips, herramientas de captura). No es firmware: no se mezcla con smartwatch\_project ni depende de el, salvo el contrato descrito en audio-lab/README.md (formato del volcado de audio, biblioteca del modelo y clases). Los datos (audio-lab/data) no van a git. Las reglas de etiquetado estan en audio-lab/docs/etiquetado-de-audio.md. Mas adelante se separara en su propio proyecto.

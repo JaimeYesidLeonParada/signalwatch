@@ -6,3 +6,6 @@
 .idea/
 Thumbs.db
 .DS_Store
+
+# Grabaciones y audio de entrenamiento locales (no se suben)
+/audio-lab/data/

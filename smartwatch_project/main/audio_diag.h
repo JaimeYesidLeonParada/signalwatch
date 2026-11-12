@@ -9,7 +9,7 @@
 //      estan saturadas (el microfono llego al tope y deformo la senal).
 //   2. Si AUDIO_DIAG_DUMP esta en 1, ademas vuelca por el puerto serie el audio de una ventana
 //      cada AUDIO_DIAG_DUMP_INTERVAL_MS, en base64, para convertirlo en un WAV con
-//      tools/audiodump_to_wav.py y escucharlo, analizarlo o subirlo a Edge Impulse.
+//      audio-lab/tools/audiodump_to_wav.py y escucharlo, analizarlo o subirlo a Edge Impulse.
 //      Con AUDIO_DIAG_DUMP_ONLY_ALERTS en 1 solo se vuelcan las ventanas que el modelo
 //      clasifica como una clase de alerta (ambulancia, bebe, fuego...). Asi, con musica o
 //      ruido de fondo, se capturan justo las falsas alarmas (y las alarmas reales), no el
