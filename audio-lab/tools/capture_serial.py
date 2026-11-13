@@ -12,6 +12,7 @@ Antes de usarlo hay que CERRAR el monitor de ESP-IDF: dos programas no pueden ab
 puerto a la vez. Necesita pyserial, que ya viene en el entorno de ESP-IDF.
 """
 import sys
+import time
 
 import serial
 import serial.tools.list_ports
@@ -44,12 +45,19 @@ def main():
         return 1
 
     lines = dump_lines = 0
+    started = time.time()
+    warned = False
     print(f"Guardando {port} en {out_path}. Ctrl+C para parar.")
     try:
         with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             while True:
                 raw = ser.readline()
                 if not raw:
+                    if lines == 0 and not warned and time.time() - started > 10:
+                        warned = True
+                        print("\nAVISO: pasaron 10 s y no llega nada del reloj. No te vayas todavia: reinicialo con\n"
+                              "  python -m esptool --chip esp32c6 -p " + port + " --after hard-reset chip-id\n"
+                              "(cierra esta captura primero; despues vuelve a lanzarla).\n")
                     continue
                 text = raw.decode("utf-8", errors="replace").rstrip("\r\n")
                 f.write(text + "\n")
