@@ -2,19 +2,21 @@
 #include <string.h>
 
 // El orden es el orden de los iconos en pantalla, de izquierda a derecha.
+// El ultimo numero (umbral para vibrar) esta ajustado para el modelo del experimento 5
+// (audio-lab/data/RESULTADOS.md); si cambia el modelo hay que volver a medirlo.
 static const alert_class_t CATALOG[] = {
     { "ambulance",   "A", "\xEF\x83\xB9",
       { "Posible ambulancia cerca",
         "Parece que viene una ambulancia",
-        "Alerta! Ambulancia cerca" } },
+        "Alerta! Ambulancia cerca" }, 40 },
     { "baby-crying", "B", "\xEF\x9D\xBC",
       { "Posible llanto de bebe",
         "Parece que un bebe esta llorando",
-        "Alerta! Bebe llorando" } },
+        "Alerta! Bebe llorando" }, 70 },
     { "fire",        "F", "\xEF\x81\xAD",
       { "Posible alarma de fuego",
         "Parece que suena una alarma de fuego",
-        "Alerta! Alarma de fuego" } },
+        "Alerta! Alarma de fuego" }, 40 },
 };
 #define CATALOG_COUNT (sizeof(CATALOG) / sizeof(CATALOG[0]))
 
