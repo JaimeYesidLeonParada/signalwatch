@@ -20,6 +20,12 @@ static const char *morse_for_alert_label(const char *label)
     return (idx >= 0) ? alert_catalog_get((size_t)idx)->morse : NULL;
 }
 
+static int vibrate_pct_for_label(const char *label)
+{
+    int idx = alert_catalog_index_of(label);
+    return (idx >= 0) ? alert_catalog_get((size_t)idx)->vibrate_pct : ALERT_DEFAULT_VIBRATE_PCT;
+}
+
 void alert_dispatcher_init(const alert_outputs_t *out)
 {
     if (out != NULL) outputs = *out;
@@ -51,7 +57,7 @@ void alert_dispatcher_on_classification(const ei_wrapper_result_t *result)
     for (int i = 0; i < result->count; i++) {
         const char *label = result->classifications[i].label;
         alert_level_t lvl = alert_module_add_sample(label, result->classifications[i].confidence,
-                                                  result->timestamp_ms);
+                                                  result->timestamp_ms, vibrate_pct_for_label(label));
         ESP_LOGI(TAG, "    %s -> nivel post-procesado: %s", label, ALERT_LEVEL_NAMES[lvl]);
         if (outputs.alert_icon) outputs.alert_icon(label, (int)lvl);
 

@@ -89,6 +89,16 @@ static void test_screen_text_is_ascii(void)
     }
 }
 
+// alert_module pone LOW 10 puntos antes del umbral y HIGH 10 despues: los dos deben caer dentro de
+// 0-100 %. Una fila sin umbral valdria 0 y vibraria con cualquier sonido.
+static void test_vibrate_threshold_leaves_room_for_the_three_levels(void)
+{
+    for (size_t i = 0; i < alert_catalog_count(); i++) {
+        TEST_ASSERT_GREATER_THAN_INT(10, alert_catalog_get(i)->vibrate_pct);
+        TEST_ASSERT_LESS_OR_EQUAL_INT(90, alert_catalog_get(i)->vibrate_pct);
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -99,5 +109,6 @@ int main(void)
     RUN_TEST(test_every_class_has_all_its_fields);
     RUN_TEST(test_morse_text_is_playable);
     RUN_TEST(test_screen_text_is_ascii);
+    RUN_TEST(test_vibrate_threshold_leaves_room_for_the_three_levels);
     return UNITY_END();
 }

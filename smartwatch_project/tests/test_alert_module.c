@@ -7,11 +7,14 @@ void setUp(void)
     alert_module_init();
 }
 
+// Umbral para vibrar de casi todos los tests: LOW desde 0.5, MEDIUM desde 0.6 y HIGH desde 0.7.
+#define PCT 60
+
 // Los tests de ventana, umbrales y clases no dependen del tiempo: todas las muestras llegan en
 // el mismo instante (0), asi que ninguna caduca.
 static alert_level_t add_at_zero(const char *label, float confidence)
 {
-    return alert_module_add_sample(label, confidence, 0);
+    return alert_module_add_sample(label, confidence, 0, PCT);
 }
 
 // Dos muestras iguales: con "las 2 mejores de las ultimas 4", repetir el valor hace que el
@@ -127,27 +130,27 @@ static void test_long_label_keeps_a_single_window(void)
 // (0.95 + 0.9 + 0.3) / 3 = 0.72 (HIGH); las viejas ya no cuentan, asi que solo queda 0.3.
 static void test_old_samples_do_not_count_after_a_long_silence(void)
 {
-    alert_module_add_sample("baby-crying", 0.95f, 0);
-    alert_module_add_sample("baby-crying", 0.90f, 2 * SEC);
-    TEST_ASSERT_EQUAL(ALERT_NONE, alert_module_add_sample("baby-crying", 0.3f, 600 * SEC));
+    alert_module_add_sample("baby-crying", 0.95f, 0, PCT);
+    alert_module_add_sample("baby-crying", 0.90f, 2 * SEC, PCT);
+    TEST_ASSERT_EQUAL(ALERT_NONE, alert_module_add_sample("baby-crying", 0.3f, 600 * SEC, PCT));
 }
 
 // Las muestras de hace menos del limite si cuentan.
 static void test_recent_samples_still_count(void)
 {
-    alert_module_add_sample("baby-crying", 0.95f, 0);
-    alert_module_add_sample("baby-crying", 0.90f, 2 * SEC);
-    TEST_ASSERT_EQUAL(ALERT_HIGH, alert_module_add_sample("baby-crying", 0.30f, 4 * SEC));
+    alert_module_add_sample("baby-crying", 0.95f, 0, PCT);
+    alert_module_add_sample("baby-crying", 0.90f, 2 * SEC, PCT);
+    TEST_ASSERT_EQUAL(ALERT_HIGH, alert_module_add_sample("baby-crying", 0.30f, 4 * SEC, PCT));
 }
 
 // El borde: justo en el limite todavia cuenta; un milisegundo mas y ya no.
 static void test_a_sample_expires_just_after_the_maximum_age(void)
 {
-    alert_module_add_sample("fire", 1.0f, 0);
-    TEST_ASSERT_EQUAL(ALERT_LOW, alert_module_add_sample("fire", 0.0f, ALERT_SAMPLE_MAX_AGE_MS));
+    alert_module_add_sample("fire", 1.0f, 0, PCT);
+    TEST_ASSERT_EQUAL(ALERT_LOW, alert_module_add_sample("fire", 0.0f, ALERT_SAMPLE_MAX_AGE_MS, PCT));
     alert_module_init();
-    alert_module_add_sample("fire", 1.0f, 0);
-    TEST_ASSERT_EQUAL(ALERT_NONE, alert_module_add_sample("fire", 0.0f, ALERT_SAMPLE_MAX_AGE_MS + 1));
+    alert_module_add_sample("fire", 1.0f, 0, PCT);
+    TEST_ASSERT_EQUAL(ALERT_NONE, alert_module_add_sample("fire", 0.0f, ALERT_SAMPLE_MAX_AGE_MS + 1, PCT));
 }
 
 // El contador de milisegundos de 32 bits da la vuelta cada ~49 dias; no debe borrar muestras
@@ -155,8 +158,30 @@ static void test_a_sample_expires_just_after_the_maximum_age(void)
 static void test_counter_wrap_around_keeps_recent_samples(void)
 {
     uint32_t before_wrap = 0xFFFFFFFFu - 1000u;
-    alert_module_add_sample("fire", 0.9f, before_wrap);
-    TEST_ASSERT_EQUAL(ALERT_HIGH, alert_module_add_sample("fire", 0.8f, before_wrap + 2000u));
+    alert_module_add_sample("fire", 0.9f, before_wrap, PCT);
+    TEST_ASSERT_EQUAL(ALERT_HIGH, alert_module_add_sample("fire", 0.8f, before_wrap + 2000u, PCT));
+}
+
+// Con otro umbral para vibrar, los tres niveles se mueven con el: 40 % -> 0.3 / 0.4 / 0.5.
+static void test_levels_move_with_the_threshold_of_the_class(void)
+{
+    const struct { const char *label; float confidence; alert_level_t level; } cases[] = {
+        { "a", 0.29f, ALERT_NONE },   { "b", 0.30f, ALERT_LOW },    { "c", 0.39f, ALERT_LOW },
+        { "d", 0.40f, ALERT_MEDIUM }, { "e", 0.49f, ALERT_MEDIUM }, { "f", 0.50f, ALERT_HIGH },
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        alert_module_add_sample(cases[i].label, cases[i].confidence, 0, 40);
+        TEST_ASSERT_EQUAL(cases[i].level, alert_module_add_sample(cases[i].label, cases[i].confidence, 0, 40));
+    }
+}
+
+// Con un umbral bajo, un pico aislado (0.98 y nada mas -> 0.49) llega al promedio de vibrar, pero
+// se queda en LOW: para vibrar el sonido tiene que repetirse.
+static void test_an_isolated_peak_does_not_vibrate_with_a_low_threshold(void)
+{
+    TEST_ASSERT_EQUAL(ALERT_LOW, alert_module_add_sample("fire", 0.98f, 0, 40));
+    TEST_ASSERT_EQUAL(ALERT_LOW, alert_module_add_sample("fire", 0.19f, 0, 40));
+    TEST_ASSERT_EQUAL(ALERT_HIGH, alert_module_add_sample("fire", 0.20f, 0, 40));
 }
 
 int main(void)
@@ -176,5 +201,7 @@ int main(void)
     RUN_TEST(test_recent_samples_still_count);
     RUN_TEST(test_a_sample_expires_just_after_the_maximum_age);
     RUN_TEST(test_counter_wrap_around_keeps_recent_samples);
+    RUN_TEST(test_levels_move_with_the_threshold_of_the_class);
+    RUN_TEST(test_an_isolated_peak_does_not_vibrate_with_a_low_threshold);
     return UNITY_END();
 }

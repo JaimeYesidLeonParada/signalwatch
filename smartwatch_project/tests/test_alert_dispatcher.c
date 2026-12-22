@@ -82,6 +82,13 @@ void tearDown(void) {}
 static const char *catalog_label(size_t index) { return alert_catalog_get(index)->label; }
 static const char *catalog_morse(size_t index) { return alert_catalog_get(index)->morse; }
 
+// Confianza a tantos puntos (%) del umbral de vibrar de esa clase. Cada clase tiene el suyo en el
+// catalogo: -5 cae en LOW y +5 en MEDIUM, valga lo que valga.
+static float near_threshold(size_t index, int points)
+{
+    return (alert_catalog_get(index)->vibrate_pct + points) / 100.0f;
+}
+
 // Resultado de una clasificacion con una sola clase.
 static ei_wrapper_result_t single(const char *label, float confidence)
 {
@@ -162,17 +169,17 @@ static void test_high_level_vibrates_the_morse_of_its_class(void)
 
 static void test_medium_level_vibrates_too(void)
 {
-    ei_wrapper_result_t r = single(catalog_label(1), 0.65f);
+    ei_wrapper_result_t r = single(catalog_label(1), near_threshold(1, 5));
     alert_dispatcher_on_classification(&r);
     alert_dispatcher_on_classification(&r);
     TEST_ASSERT_EQUAL(1, vibration_count);
     TEST_ASSERT_EQUAL_STRING(catalog_morse(1), vibrations[0]);
 }
 
-// LOW (0.55) y NONE (0.1) actualizan el icono pero no hacen vibrar.
+// LOW (justo bajo el umbral) y NONE (0.1) actualizan el icono pero no hacen vibrar.
 static void test_low_and_none_levels_do_not_vibrate(void)
 {
-    ei_wrapper_result_t r = single(catalog_label(0), 0.55f);
+    ei_wrapper_result_t r = single(catalog_label(0), near_threshold(0, -5));
     r.classifications[1] = (ei_wrapper_classification_t){ .confidence = 0.1f };
     strcpy(r.classifications[1].label, catalog_label(1));
     r.count = 2;
@@ -180,7 +187,7 @@ static void test_low_and_none_levels_do_not_vibrate(void)
     alert_dispatcher_on_classification(&r);
     alert_dispatcher_on_classification(&r);
     TEST_ASSERT_EQUAL(4, icon_count);
-    TEST_ASSERT_EQUAL(ALERT_LOW, icons[2].level);    // 0.55 repetido
+    TEST_ASSERT_EQUAL(ALERT_LOW, icons[2].level);    // repetido
     TEST_ASSERT_EQUAL(ALERT_NONE, icons[3].level);   // 0.1 repetido
     TEST_ASSERT_EQUAL(0, vibration_count);
 }
@@ -202,7 +209,7 @@ static void test_each_class_updates_its_icon_with_its_own_level(void)
 {
     ei_wrapper_result_t r;
     memset(&r, 0, sizeof(r));
-    const float confidences[3] = { 0.9f, 0.65f, 0.1f };
+    const float confidences[3] = { 0.9f, near_threshold(1, 5), 0.1f };
     for (int i = 0; i < 3; i++) {
         strcpy(r.classifications[i].label, catalog_label((size_t)i));
         r.classifications[i].confidence = confidences[i];
@@ -244,7 +251,7 @@ static void test_class_alert_wakes_the_screen(void)
     alert_dispatcher_on_classification(&high);
     TEST_ASSERT_EQUAL(1, wake_count);
 
-    ei_wrapper_result_t medium = single(catalog_label(1), 0.65f);
+    ei_wrapper_result_t medium = single(catalog_label(1), near_threshold(1, 5));
     alert_dispatcher_on_classification(&medium);
     alert_dispatcher_on_classification(&medium);
     TEST_ASSERT_EQUAL(2, wake_count);
@@ -253,7 +260,7 @@ static void test_class_alert_wakes_the_screen(void)
 // Una clase con nivel bajo o nulo, o una etiqueta que no es alerta, no enciende la pantalla.
 static void test_weak_or_unknown_detections_do_not_wake_the_screen(void)
 {
-    ei_wrapper_result_t low = single(catalog_label(0), 0.55f);
+    ei_wrapper_result_t low = single(catalog_label(0), near_threshold(0, -5));
     alert_dispatcher_on_classification(&low);
     ei_wrapper_result_t unknown = single("dog-barking", 0.9f);
     alert_dispatcher_on_classification(&unknown);

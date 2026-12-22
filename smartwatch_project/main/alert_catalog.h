@@ -17,6 +17,7 @@ typedef struct {
     const char *morse;   // texto que vibra vibration_morse_play()
     const char *glyph;   // icono (UTF-8) de la fuente fa_icons_32
     const char *msg[3];  // texto en pantalla: [0]=LOW, [1]=MEDIUM, [2]=HIGH
+    int vibrate_pct;     // confianza promedio (%) desde la que vibra; depende del modelo cargado
 } alert_class_t;
 
 size_t alert_catalog_count(void);
