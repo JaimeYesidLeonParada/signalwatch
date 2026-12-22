@@ -50,6 +50,10 @@ Estas son las únicas cosas que conectan los dos proyectos. Si cambia alguna, ha
 - **Las clases.** Las etiquetas del modelo deben existir en el firmware: las de alerta
   (`ambulance`, `baby-crying`, `fire`) están en `alert_catalog.c`; el resto (`speech`, `noise`) no son
   alertas y el firmware las ignora.
+- **La lógica de alertas.** El simulador `tools/eval_model/sim_alerts.c` compila tal cual
+  `alert_module.c` y `alert_catalog.c` del firmware, para contar cuándo vibraría el reloj. El umbral para
+  vibrar de cada clase (`vibrate_pct` en `alert_catalog.c`) está ajustado para el modelo cargado: si cambia
+  el modelo, hay que volver a medirlo.
 
 ## Reglas para no mezclar los proyectos
 
