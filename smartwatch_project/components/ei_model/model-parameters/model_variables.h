@@ -42,25 +42,25 @@
 #include <stdint.h>
 #include <vector>
 #include "model_metadata.h"
-#include "tflite-model/tflite_learn_535757_3_compiled.h"
+#include "tflite-model/tflite_learn_1176469_3_compiled.h"
 #include "edge-impulse-sdk/classifier/ei_model_types.h"
 #include "edge-impulse-sdk/classifier/inferencing_engines/engines.h"
 #include "edge-impulse-sdk/classifier/postprocessing/ei_postprocessing_common.h"
 
-const char* ei_classifier_inferencing_categories_535757_1[] = { "ambulance", "baby-crying", "fire", "noise" };
+const char* ei_classifier_inferencing_categories_1176469_1[] = { "ambulance", "baby-crying", "fire", "noise", "speech" };
 
-ei_dsp_named_axis_t ei_dsp_config_535757_2_named_axes[] = {
+ei_dsp_named_axis_t ei_dsp_config_1176469_2_named_axes[] = {
     { .name = "Signal", .axis = 0 }
 };
-size_t ei_dsp_config_535757_2_named_axes_size = 1;
-EI_CLASSIFIER_DSP_AXES_INDEX_TYPE ei_dsp_config_535757_2_axes[] = { 0 };
-const uint32_t ei_dsp_config_535757_2_axes_size = 1;
-ei_dsp_config_mfcc_t ei_dsp_config_535757_2 = {
+size_t ei_dsp_config_1176469_2_named_axes_size = 1;
+EI_CLASSIFIER_DSP_AXES_INDEX_TYPE ei_dsp_config_1176469_2_axes[] = { 0 };
+const uint32_t ei_dsp_config_1176469_2_axes_size = 1;
+ei_dsp_config_mfcc_t ei_dsp_config_1176469_2 = {
     2, // uint32_t blockId
     4, // int implementationVersion
     1, // int length of axes
-    ei_dsp_config_535757_2_named_axes, // named axes
-    ei_dsp_config_535757_2_named_axes_size, // size of the named axes array
+    ei_dsp_config_1176469_2_named_axes, // named axes
+    ei_dsp_config_1176469_2_named_axes_size, // size of the named axes array
     13, // int num_cepstral
     0.02f, // float frame_length
     0.02f, // float frame_stride
@@ -73,63 +73,64 @@ ei_dsp_config_mfcc_t ei_dsp_config_535757_2 = {
     1 // int pre_shift
 };
 
-const uint8_t ei_dsp_blocks_535757_1_size = 1;
-ei_model_dsp_t ei_dsp_blocks_535757_1[ei_dsp_blocks_535757_1_size] = {
+const uint8_t ei_dsp_blocks_1176469_1_size = 1;
+ei_model_dsp_t ei_dsp_blocks_1176469_1[ei_dsp_blocks_1176469_1_size] = {
     { // DSP block 2
         2,
         650, // output size
         &extract_mfcc_features, // DSP function pointer
-        (void*)&ei_dsp_config_535757_2, // pointer to config struct
-        ei_dsp_config_535757_2_axes, // array of offsets into the input stream, one for each axis
-        ei_dsp_config_535757_2_axes_size, // number of axes
+        (void*)&ei_dsp_config_1176469_2, // pointer to config struct
+        ei_dsp_config_1176469_2_axes, // array of offsets into the input stream, one for each axis
+        ei_dsp_config_1176469_2_axes_size, // number of axes
         1, // version
         nullptr, // factory function
         nullptr, // data normalization config
     }
 };
-const ei_config_tflite_eon_graph_t ei_config_graph_535757_3 = {
+const ei_config_tflite_eon_graph_t ei_config_graph_1176469_3 = {
     .implementation_version = 1,
-    .model_init = &tflite_learn_535757_3_init,
-    .model_invoke = &tflite_learn_535757_3_invoke,
-    .model_reset = &tflite_learn_535757_3_reset,
-    .model_input = &tflite_learn_535757_3_input,
-    .model_output = &tflite_learn_535757_3_output,
+    .model_init = &tflite_learn_1176469_3_init,
+    .model_invoke = &tflite_learn_1176469_3_invoke,
+    .model_reset = &tflite_learn_1176469_3_reset,
+    .model_input = &tflite_learn_1176469_3_input,
+    .model_output = &tflite_learn_1176469_3_output,
 };
 
-const uint8_t ei_output_tensors_indices_535757_3[1] = { 0 };
-const uint8_t ei_output_tensors_size_535757_3 = 1;
-ei_learning_block_config_tflite_graph_t ei_learning_block_config_535757_3 = {
+const uint8_t ei_output_tensors_indices_1176469_3[1] = { 0 };
+const uint8_t ei_output_tensors_size_1176469_3 = 1;
+ei_learning_block_config_tflite_graph_t ei_learning_block_config_1176469_3 = {
     .implementation_version = 1,
     .block_id = 3,
-    .output_tensors_indices = ei_output_tensors_indices_535757_3,
-    .output_tensors_size = ei_output_tensors_size_535757_3,
+    .output_tensors_indices = ei_output_tensors_indices_1176469_3,
+    .output_tensors_size = ei_output_tensors_size_1176469_3,
     .quantized = 1,
     .compiled = 1,
-    .graph_config = (void*)&ei_config_graph_535757_3,
+    .graph_config = (void*)&ei_config_graph_1176469_3,
     .dequantize_output = 0,
 };
 
-const uint8_t ei_learning_blocks_535757_1_size = 1;
-const uint32_t ei_learning_block_535757_3_inputs[1] = { 2 };
-const uint8_t ei_learning_block_535757_3_inputs_size = 1;
-const ei_learning_block_t ei_learning_blocks_535757_1[ei_learning_blocks_535757_1_size] = {
+const uint8_t ei_learning_blocks_1176469_1_size = 1;
+const uint32_t ei_learning_block_1176469_3_inputs[1] = { 2 };
+const uint8_t ei_learning_block_1176469_3_inputs_size = 1;
+const ei_learning_block_t ei_learning_blocks_1176469_1[ei_learning_blocks_1176469_1_size] = {
     {
         3,
         &run_nn_inference,
-        (void*)&ei_learning_block_config_535757_3,
+        (void*)&ei_learning_block_config_1176469_3,
         EI_CLASSIFIER_IMAGE_SCALING_NONE,
-        ei_learning_block_535757_3_inputs,
-        ei_learning_block_535757_3_inputs_size,
+        ei_learning_block_1176469_3_inputs,
+        ei_learning_block_1176469_3_inputs_size,
     },
 };
 
-ei_fill_result_classification_i8_config_t ei_fill_result_classification_i8_config_535757_3 = {
+ei_fill_result_classification_i8_config_t ei_fill_result_classification_i8_config_1176469_3 = {
     .zero_point = -128,
-    .scale = 0.00390625
+    .scale = 0.00390625,
+    .add_softmax = false
 };
 
-const size_t ei_postprocessing_blocks_535757_1_size = 1;
-const ei_postprocessing_block_t ei_postprocessing_blocks_535757_1[ei_postprocessing_blocks_535757_1_size] = {
+const size_t ei_postprocessing_blocks_1176469_1_size = 1;
+const ei_postprocessing_block_t ei_postprocessing_blocks_1176469_1[ei_postprocessing_blocks_1176469_1_size] = {
     {
         .block_id = 3,
         .type = EI_CLASSIFIER_MODE_CLASSIFICATION,
@@ -137,25 +138,27 @@ const ei_postprocessing_block_t ei_postprocessing_blocks_535757_1[ei_postprocess
         .deinit_fn = NULL,
         .postprocess_fn = &process_classification_i8,
         .display_fn = NULL,
-        .config = (void*)&ei_fill_result_classification_i8_config_535757_3,
+        .config = (void*)&ei_fill_result_classification_i8_config_1176469_3,
         .input_block_id = 3
     },
 };
 
-const uint8_t freeform_outputs_535757_1_size = 0;
+const uint8_t freeform_outputs_1176469_1_size = 0;
 
-uint32_t *freeform_outputs_535757_1 = nullptr;
+uint32_t *freeform_outputs_1176469_1 = nullptr;
 
-const ei_impulse_t impulse_535757_1 = {
-    .project_id = 535757,
+const ei_impulse_t impulse_1176469_1 = {
+    .project_id = 1176469,
     .project_owner = "Jaime Yesid Leon Parada",
-    .project_name = "Baby-Crying-Detection",
+    .project_name = "SignalWatch-sonidos",
     .impulse_id = 1,
     .impulse_name = "Impulse #1",
-    .deploy_version = 7,
+    .deploy_version = 4,
 
     .nn_input_frame_size = 650,
+    // note a sample is 1 value from EVERY channel
     .raw_sample_count = 16000,
+    // aka total number of input axes/channels
     .raw_samples_per_frame = 1,
     .dsp_input_frame_size = 16000 * 1,
     .input_width = 0,
@@ -164,14 +167,14 @@ const ei_impulse_t impulse_535757_1 = {
     .interval_ms = 0.0625,
     .frequency = 16000,
 
-    .dsp_blocks_size = ei_dsp_blocks_535757_1_size,
-    .dsp_blocks = ei_dsp_blocks_535757_1,
+    .dsp_blocks_size = ei_dsp_blocks_1176469_1_size,
+    .dsp_blocks = ei_dsp_blocks_1176469_1,
 
-    .learning_blocks_size = ei_learning_blocks_535757_1_size,
-    .learning_blocks = ei_learning_blocks_535757_1,
+    .learning_blocks_size = ei_learning_blocks_1176469_1_size,
+    .learning_blocks = ei_learning_blocks_1176469_1,
 
-    .postprocessing_blocks_size = ei_postprocessing_blocks_535757_1_size,
-    .postprocessing_blocks = ei_postprocessing_blocks_535757_1,
+    .postprocessing_blocks_size = ei_postprocessing_blocks_1176469_1_size,
+    .postprocessing_blocks = ei_postprocessing_blocks_1176469_1,
 
     .output_tensors_size = 1,
 
@@ -183,17 +186,17 @@ const ei_impulse_t impulse_535757_1 = {
     .slices_per_model_window = 4,
 
     .has_anomaly = EI_ANOMALY_TYPE_UNKNOWN,
-    .label_count = 4,
-    .categories = ei_classifier_inferencing_categories_535757_1,
+    .label_count = 5,
+    .categories = ei_classifier_inferencing_categories_1176469_1,
     .results_type = EI_CLASSIFIER_TYPE_CLASSIFICATION,
-    .freeform_outputs_size = freeform_outputs_535757_1_size,
-    .freeform_outputs = freeform_outputs_535757_1
+    .freeform_outputs_size = freeform_outputs_1176469_1_size,
+    .freeform_outputs = freeform_outputs_1176469_1
 };
 
-ei_impulse_handle_t impulse_handle_535757_1 = ei_impulse_handle_t( &impulse_535757_1 );
+ei_impulse_handle_t impulse_handle_1176469_1 = ei_impulse_handle_t( &impulse_1176469_1 );
 
-ei_impulse_handle_t& ei_default_impulse = impulse_handle_535757_1;
-constexpr auto& ei_classifier_inferencing_categories = ei_classifier_inferencing_categories_535757_1;
-const auto ei_dsp_blocks_size = ei_dsp_blocks_535757_1_size;
-ei_model_dsp_t *ei_dsp_blocks = ei_dsp_blocks_535757_1;
+ei_impulse_handle_t& ei_default_impulse = impulse_handle_1176469_1;
+constexpr auto& ei_classifier_inferencing_categories = ei_classifier_inferencing_categories_1176469_1;
+const auto ei_dsp_blocks_size = ei_dsp_blocks_1176469_1_size;
+ei_model_dsp_t *ei_dsp_blocks = ei_dsp_blocks_1176469_1;
 #endif // _EI_CLASSIFIER_MODEL_VARIABLES_H_
