@@ -15,8 +15,8 @@ static const alert_class_t CATALOG[] = {
         "Alerta! Bebe llorando" }, 70 },
     { "fire",        "F", "\xEF\x81\xAD",
       { "Posible alarma de fuego",
-        "Parece que suena una alarma de fuego",
-        "Alerta! Alarma de fuego" }, 40 },
+        "Alarma! Revisa si hay fuego",
+        "Alarma! Revisa si hay fuego" }, 40 },   // tambien se activa con otras alarmas (microondas)
 };
 #define CATALOG_COUNT (sizeof(CATALOG) / sizeof(CATALOG[0]))
 

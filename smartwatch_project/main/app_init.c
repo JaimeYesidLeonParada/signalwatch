@@ -14,6 +14,8 @@
 #include "imu_module.h"
 #include "wrist_wake.h"
 #include "audio_diag.h"
+#include "alarm_detector.h"
+#include "esp_timer.h"
 
 #define BUTTON_PULSE_MS 100
 
@@ -32,6 +34,18 @@ static void screen_power(bool on)
     }
     display_hw_set_backlight(on);
     imu_set_enabled(!on);
+}
+
+// Todo el audio seguido del microfono: el detector de alarmas y el diagnostico.
+static void on_audio_chunk(const int16_t *samples, int n)
+{
+    alarm_detector_on_chunk(samples, n);
+    audio_diag_on_chunk(samples, n);
+}
+
+static void on_alarm(void)
+{
+    alert_dispatcher_on_alarm((uint32_t)(esp_timer_get_time() / 1000));
 }
 
 // Composition root: aqui se crean los modulos y se conectan entre si. El orden
@@ -79,14 +93,17 @@ void app_init(void)
         .alert_icon    = ui_post_alert_icon_msg,
         .notification  = ui_post_notification_msg,
         .vibrate_morse = vibration_morse_play,
+        .alarm         = ui_post_alarm_msg,
         .wake_screen   = ui_post_wake_msg,
     };
     alert_dispatcher_init(&alert_outputs);
+    alarm_detector_init(on_alarm);   // alarmas por su patron, aparte del modelo
     audio_diag_init();   // diagnostico del audio: estadisticas y volcado por serie
     const ai_listener_t ai_listener = {
         .on_audio_level    = alert_dispatcher_on_audio_level,
         .on_classification = alert_dispatcher_on_classification,
         .on_window         = audio_diag_on_window,
+        .on_chunk          = on_audio_chunk,
     };
     ai_module_start(bsp_es8311_get_input_dev(), &ai_listener);
 

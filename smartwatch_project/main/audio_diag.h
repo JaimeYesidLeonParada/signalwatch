@@ -23,11 +23,20 @@
 #define AUDIO_DIAG_DUMP_ONLY_ALERTS  1
 #define AUDIO_DIAG_DUMP_INTERVAL_MS  4000
 
+// 1 = mandar por USB todo el audio seguido, sin huecos, para grabarlo en el PC con
+// audio-lab/tools/record_audio.py (sirve para ver ritmos, que en ventanas sueltas de 1 s no se
+// ven). Mientras esta activo se apaga el log. No usar a la vez que AUDIO_DIAG_DUMP.
+#define AUDIO_DIAG_CONTINUOUS        0
+
 // Reserva el buffer del volcado y lanza su tarea. Llamar una vez antes de recibir ventanas.
 void audio_diag_init(void);
 
 // Una ventana de audio ya clasificada, con su resultado. Cumple on_window de ai_listener_t.
 // samples solo es valido durante la llamada: el volcado hace su propia copia.
 void audio_diag_on_window(const int16_t *samples, int n, const ei_wrapper_result_t *result);
+
+// Cada chunk del microfono. Cumple on_chunk de ai_listener_t; solo hace algo con
+// AUDIO_DIAG_CONTINUOUS en 1. No bloquea: si el PC no lee a tiempo, el chunk se pierde.
+void audio_diag_on_chunk(const int16_t *samples, int n);
 
 #endif // AUDIO_DIAG_H

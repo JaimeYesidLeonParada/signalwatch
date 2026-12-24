@@ -10,6 +10,16 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 
+#if AUDIO_DIAG_CONTINUOUS
+#include "audio_preroll.h"
+#include "driver/usb_serial_jtag.h"
+#include "freertos/message_buffer.h"
+#endif
+
+#if AUDIO_DIAG_CONTINUOUS && AUDIO_DIAG_DUMP
+#error "audio_diag: activar solo uno de AUDIO_DIAG_CONTINUOUS y AUDIO_DIAG_DUMP"
+#endif
+
 static const char *TAG = "audio_diag";
 
 #define SAMPLE_RATE_HZ      16000
@@ -50,8 +60,75 @@ static void dump_task(void *arg)
 }
 #endif
 
+#if AUDIO_DIAG_CONTINUOUS
+// Audio seguido: ~43 KB/s en base64. printf no sirve, porque tambien escribe en la UART a 115200
+// (~11 KB/s); se usa directamente el USB.
+#define STREAM_QUEUED_CHUNKS   10                 // ~600 ms de margen
+#define USB_TX_BUFFER_BYTES    8192
+
+typedef struct {
+    uint32_t seq;                                 // numera tambien los perdidos: el PC ve el hueco
+    int16_t samples[AUDIO_CHUNK_SAMPLES];
+} stream_chunk_t;
+
+static MessageBufferHandle_t stream_buf;
+
+static void stream_task(void *arg)
+{
+    static stream_chunk_t chunk;
+    static char line[16 + BASE64_ENCODED_SIZE(sizeof(chunk.samples)) + 1];
+    while (1) {
+        if (xMessageBufferReceive(stream_buf, &chunk, sizeof(chunk), portMAX_DELAY) != sizeof(chunk)) {
+            continue;
+        }
+        // Una linea por chunk: "AC:<numero> <base64>".
+        int len = snprintf(line, 16, "AC:%lu ", (unsigned long)chunk.seq);
+        len += (int)base64_encode((const uint8_t *)chunk.samples, sizeof(chunk.samples), line + len);
+        line[len++] = '\n';
+        usb_serial_jtag_write_bytes(line, (size_t)len, pdMS_TO_TICKS(200));
+    }
+}
+
+static void stream_start(void)
+{
+    usb_serial_jtag_driver_config_t cfg = {
+        .tx_buffer_size = USB_TX_BUFFER_BYTES,
+        .rx_buffer_size = 256,
+    };
+    // Cada mensaje ocupa ademas 4 bytes con su longitud.
+    MessageBufferHandle_t buf = xMessageBufferCreate(STREAM_QUEUED_CHUNKS * (sizeof(stream_chunk_t) + 4));
+    if (buf == NULL || usb_serial_jtag_driver_install(&cfg) != ESP_OK) {
+        ESP_LOGE(TAG, "no se pudo iniciar el audio seguido");
+        return;
+    }
+    ESP_LOGW(TAG, "audio seguido por USB activo: se apaga el log");
+    vTaskDelay(pdMS_TO_TICKS(100));
+    esp_log_level_set("*", ESP_LOG_NONE);         // el log se mezclaria con las lineas de audio
+    stream_buf = buf;                             // antes de crear la tarea, que lo usa al empezar
+    xTaskCreate(stream_task, "audio_stream", 4096, NULL, 3, NULL);
+}
+#endif
+
+void audio_diag_on_chunk(const int16_t *samples, int n)
+{
+#if AUDIO_DIAG_CONTINUOUS
+    static stream_chunk_t chunk;                  // solo la usa la tarea de captura
+    static uint32_t seq;
+    if (stream_buf == NULL || n != AUDIO_CHUNK_SAMPLES) return;
+    chunk.seq = seq++;
+    memcpy(chunk.samples, samples, sizeof(chunk.samples));
+    xMessageBufferSend(stream_buf, &chunk, sizeof(chunk), 0);
+#else
+    (void)samples;
+    (void)n;
+#endif
+}
+
 void audio_diag_init(void)
 {
+#if AUDIO_DIAG_CONTINUOUS
+    stream_start();
+#endif
 #if AUDIO_DIAG_DUMP
     dump_buf = (int16_t *)malloc(DUMP_MAX_SAMPLES * sizeof(int16_t));
     if (dump_buf == NULL) {

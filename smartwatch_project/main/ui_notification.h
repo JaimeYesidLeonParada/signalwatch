@@ -3,9 +3,16 @@
 
 #include "lvgl.h"
 
-// Las dos comparten el mismo label en la pantalla scr; la ultima llamada es la que se ve.
-// Solo se llaman desde ui_task, con el lock de LVGL tomado.
-void ui_notification_show_text(lv_obj_t *scr, const char *text);
-void ui_notification_show_inference(lv_obj_t *scr, const char *label, float confidence);
+// Texto de aviso de la pantalla principal. Que texto toca lo decide screen_message (logica pura);
+// aqui solo se dibuja. Todo se llama con el lock de LVGL tomado.
+
+// Crea el texto (vacio) en la pantalla scr. Va antes que las demas.
+void ui_notification_create(lv_obj_t *scr);
+
+// Aviso suelto: se borra solo a los 15 s y no tapa una alerta activa.
+void ui_notification_show_text(const char *text);
+
+// Nivel de la alerta slot (0 = ninguna) y su texto, que no se copia.
+void ui_notification_set_alert(int slot, int level, const char *text);
 
 #endif // UI_NOTIFICATION_H

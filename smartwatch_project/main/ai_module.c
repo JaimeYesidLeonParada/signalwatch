@@ -51,6 +51,8 @@ static void audio_capture_task(void *arg) {
             continue;
         }
 
+        if (listener.on_chunk) listener.on_chunk(chunk_scratch, CHUNK_SAMPLES);
+
         int level = audio_level_from_chunk(chunk_scratch, CHUNK_SAMPLES);
         if (listener.on_audio_level) listener.on_audio_level(level);
 
