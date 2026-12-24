@@ -3,13 +3,19 @@
 #include "alert_module.h"
 #include "ui_notification.h"
 #include "screen_message.h"
+#include "alert_expiry.h"
+
+// Cada cuanto se revisa si alguna alerta dejo de oirse.
+#define CHECK_PERIOD_MS 250
 
 extern const lv_font_t fa_icons_32;
 
 _Static_assert(ALERT_CATALOG_MAX <= SCREEN_MESSAGE_ALERT_SLOTS, "screen_message: subir SCREEN_MESSAGE_ALERT_SLOTS");
+_Static_assert(ALERT_CATALOG_MAX <= ALERT_EXPIRY_SLOTS, "alert_expiry: subir ALERT_EXPIRY_SLOTS");
 
 // Un icono por cada clase del catalogo, con el mismo indice.
 static lv_obj_t * alert_icons[ALERT_CATALOG_MAX];
+static alert_expiry_t expiry;
 
 static void update_alert_text(size_t idx, alert_level_t level)
 {
@@ -42,8 +48,27 @@ static void set_alert_icon_style(lv_obj_t *icon, alert_level_t level)
     }
 }
 
+static void show_level(size_t idx, alert_level_t level)
+{
+    set_alert_icon_style(alert_icons[idx], level);
+    update_alert_text(idx, level);
+}
+
+// En silencio no llegan clasificaciones: las alertas que ya no se oyen se quitan aqui.
+static void on_check(lv_timer_t *timer)
+{
+    (void)timer;
+    for (size_t i = 0; i < alert_catalog_count(); i++) {
+        if (alert_expiry_check(&expiry, (int)i, lv_tick_get())) {
+            show_level(i, ALERT_NONE);
+        }
+    }
+}
+
 void ui_alerts_create(lv_obj_t *scr, lv_obj_t *anchor)
 {
+    alert_expiry_init(&expiry);
+
     // Un icono por clase del catalogo, en fila: el primero junto al ancla y cada uno
     // a continuacion del anterior.
     for (size_t i = 0; i < alert_catalog_count(); i++) {
@@ -56,13 +81,15 @@ void ui_alerts_create(lv_obj_t *scr, lv_obj_t *anchor)
         else        lv_obj_align_to(icon, alert_icons[i - 1], LV_ALIGN_OUT_RIGHT_MID, 35, 0);
         alert_icons[i] = icon;
     }
+
+    lv_timer_create(on_check, CHECK_PERIOD_MS, NULL);
 }
 
 void ui_alerts_update(const char *label, int level)
 {
     int idx = alert_catalog_index_of(label);
     if (idx >= 0) {
-       set_alert_icon_style(alert_icons[idx], (alert_level_t)level);
-       update_alert_text((size_t)idx, (alert_level_t)level);
+       alert_expiry_update(&expiry, idx, level != ALERT_NONE, lv_tick_get());
+       show_level((size_t)idx, (alert_level_t)level);
     }
 }
