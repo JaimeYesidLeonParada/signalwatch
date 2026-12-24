@@ -107,6 +107,7 @@ The unit tests run on the PC with gcc and [Unity](https://github.com/ThrowTheSwi
 | `time_edit` | Editing hour, minute, day, month and year: wrap-around, month lengths, leap years, weekday |
 | `alert_urgent` | Which alerts are urgent enough to leave the settings screen |
 | `screen_policy` | When the screen turns off and on: timeout, wake, counter wrap-around |
+| `screen_message` | Which warning text is shown: alerts first, loud noise text gone after 15 s |
 | `wrist_gesture` | Raise-the-wrist detection: lowered arm first, held still, no false triggers |
 | `audio_level`, `audio_preroll` | Audio level and the pre-trigger buffer order |
 | `alert_dispatcher` | When to vibrate and notify, with fake outputs |

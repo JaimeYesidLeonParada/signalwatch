@@ -2,21 +2,21 @@
 #include "alert_catalog.h"
 #include "alert_module.h"
 #include "ui_notification.h"
+#include "screen_message.h"
 
 extern const lv_font_t fa_icons_32;
 
-// Un icono y un ultimo nivel por cada clase del catalogo, con el mismo indice.
-static lv_obj_t * alert_icons[ALERT_CATALOG_MAX];
-static alert_level_t alert_prev_level[ALERT_CATALOG_MAX];
+_Static_assert(ALERT_CATALOG_MAX <= SCREEN_MESSAGE_ALERT_SLOTS, "screen_message: subir SCREEN_MESSAGE_ALERT_SLOTS");
 
-static void update_alert_text(lv_obj_t *scr, size_t idx, alert_level_t level)
+// Un icono por cada clase del catalogo, con el mismo indice.
+static lv_obj_t * alert_icons[ALERT_CATALOG_MAX];
+
+static void update_alert_text(size_t idx, alert_level_t level)
 {
-    if (level == alert_prev_level[idx]) return;   // el nivel no cambio
-    alert_prev_level[idx] = level;
     if (level >= ALERT_LOW && level <= ALERT_HIGH) {
-        ui_notification_show_text(scr, alert_catalog_get(idx)->msg[level - ALERT_LOW]);
+        ui_notification_set_alert((int)idx, level, alert_catalog_get(idx)->msg[level - ALERT_LOW]);
     } else {
-        ui_notification_show_text(scr, "");
+        ui_notification_set_alert((int)idx, 0, NULL);
     }
 }
 
@@ -58,11 +58,11 @@ void ui_alerts_create(lv_obj_t *scr, lv_obj_t *anchor)
     }
 }
 
-void ui_alerts_update(lv_obj_t *scr, const char *label, int level)
+void ui_alerts_update(const char *label, int level)
 {
     int idx = alert_catalog_index_of(label);
     if (idx >= 0) {
        set_alert_icon_style(alert_icons[idx], (alert_level_t)level);
-       update_alert_text(scr, (size_t)idx, (alert_level_t)level);
+       update_alert_text((size_t)idx, (alert_level_t)level);
     }
 }

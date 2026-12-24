@@ -72,12 +72,11 @@ static void ui_handle_msg(const ui_msg_t *msg)
 
         case UI_MSG_INFERENCE:
         // Una alerta muy clara saca al usuario de los ajustes; el resto espera a que el
-        // usuario vuelva (la vibracion avisa igual).
+        // usuario vuelva (la vibracion avisa igual). La clase y su confianza no se muestran.
         if (alert_is_urgent(msg->data.inference.label, msg->data.inference.confidence) &&
             lv_screen_active() == settings_scr) {
             lv_screen_load(main_scr);
         }
-        ui_notification_show_inference(scr, msg->data.inference.label, msg->data.inference.confidence);
         break;
 
         case UI_MSG_AUDIO_LEVEL:
@@ -85,11 +84,11 @@ static void ui_handle_msg(const ui_msg_t *msg)
         break;
 
         case UI_MSG_ALERT_ICON:
-        ui_alerts_update(scr, msg->data.alert_icon.label, msg->data.alert_icon.level);
+        ui_alerts_update(msg->data.alert_icon.label, msg->data.alert_icon.level);
         break;
 
         case UI_MSG_NOTIFICATION:
-        ui_notification_show_text(scr, msg->data.notification.notification);
+        ui_notification_show_text(msg->data.notification.notification);
         break;
 
         case UI_MSG_WAKE:
@@ -248,6 +247,7 @@ void ui_start(lv_disp_t *display)
     lv_obj_t * scr = main_scr;
     lv_obj_set_style_bg_color(scr, lv_color_hex(0x000000), LV_PART_MAIN);
     ui_alerts_create(scr, ui_vu_create(scr));
+    ui_notification_create(scr);
 
     // Sin scroll en las pantallas: si no, el dedo las desplaza en vez de dar un gesto.
     lv_obj_remove_flag(main_scr, LV_OBJ_FLAG_SCROLLABLE);
