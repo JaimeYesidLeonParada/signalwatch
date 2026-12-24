@@ -1,6 +1,6 @@
 ---
 name: retrain-sound-model
-description: Reentrenar el modelo de deteccion de sonidos de SignalWatch (Edge Impulse 535757). Guia paso a paso, de la linea base y la recoleccion de audio con el reloj hasta exportar el modelo, integrarlo en el firmware y validarlo. Usar cuando se pida reentrenar, mejorar o evaluar el modelo, reducir falsas alarmas o agregar una clase de sonido.
+description: Reentrenar el modelo de deteccion de sonidos de SignalWatch (Edge Impulse 1176469). Guia paso a paso, de la linea base y la recoleccion de audio con el reloj hasta exportar el modelo, integrarlo en el firmware y validarlo. Usar cuando se pida reentrenar, mejorar o evaluar el modelo, reducir falsas alarmas o agregar una clase de sonido.
 ---
 
 # Reentrenar el modelo de sonidos de SignalWatch
@@ -23,6 +23,28 @@ Edge Impulse sin que el lo pida.
 3. Preguntar al usuario el objetivo de esta ronda (falsas alarmas, nueva clase, mas sensibilidad...) y
    que tiempo tiene para grabar. Si algo de lo siguiente ya cambio (clases, ventana), actualizar este archivo.
 
+## Estado actual (2026-12-24): leer esto primero
+
+- **Modelo del reloj: experimento 5** (Edge Impulse **1176469**, deploy version 4), en `main`. 5 clases: `ambulance` (cualquier
+  sirena de emergencia), `baby-crying`, `fire`, `noise`, `speech`. Conv1D 16/32/64, dropout 0.25, mismo MFCC, aumentacion
+  (ruido Low, bandas de tiempo y frecuencia Low, sin warp), 45 ciclos, lr 0.005. En el reloj la red tarda ~390 ms (v7: 61 ms).
+- El proyecto 535757 es el modelo anterior (v7, 4 clases). No se toca. La seccion "Datos de partida" describe ese modelo.
+- **Umbral por clase** en `alert_catalog.c` (`vibrate_pct`: ambulance 40, baby-crying 70, fire 40). Esta medido para este modelo:
+  con otro modelo hay que volver a medirlo (`tools/eval_model/sim_alerts.c`).
+- **Linea base para la siguiente ronda** (sesion de referencia real, 37.6 min sin alarmas): 1.01 falsas alertas/min
+  (baby 0.45, ambulance 0.43, fire 0.13); v7 daba 9.35. Los objetivos de abajo aun no se cumplen.
+- **Lo que falla:** llantos suaves (volumen medio 0 de 9 lecturas), sirenas a volumen bajo, trompetas y notas largas que parecen
+  llanto o sirena, y alarmas de incendio que el usuario probo sin exito (sonidos sin identificar).
+- **Ideas para el experimento 6:** mas llanto suave, musica con trompetas y notas largas, mas alarmas de incendio grabadas con el reloj.
+- **Lecciones:** la validacion no predice el reloj; decidir con la sesion de referencia. Calibrar el volumen antes de cada
+  sesion (rms del log parecido al de la linea base) o la comparacion no vale. El limite de 60 min de Edge Impulse no da para
+  100 ciclos con ~30000 clips: 45 bastan. Buscar audio repetido entre train, test y referencia antes de subir.
+- Historial completo: `audio-lab/data/RESULTADOS.md` y `SESIONES.md`. Scripts de la ronda: `audio-lab/tools/exp5/`.
+
+**Ramas:** `main` lleva el firmware con el modelo aprobado. `audio-lab` lleva todo lo anterior mas los datos y herramientas de
+entrenamiento. Un modelo nuevo se integra y se prueba en una rama; al aprobarlo, solo los commits de firmware pasan a `main`, y luego
+`main` se une a `audio-lab`.
+
 ## Datos de partida (2026-11-12)
 
 - Proyecto Edge Impulse **Baby-Crying-Detection**, id **535757**. Cuenta del usuario (plan gratuito: la
@@ -36,7 +58,7 @@ Edge Impulse sin que el lo pida.
 - Datos actuales: ~2 h 30, todo de internet: bebe 59 min en clips de 3 s; fuego, ambulancia y noise
   ~20 min en clips de 1 s cortados de grabaciones largas. Validacion 94.8 % (fuego 97 %), **optimista**
   (trozos de una misma grabacion en entrenamiento y validacion). Noise es la clase mas debil (F1 0.87).
-- Originales largos: `C:\Users\ingen\Documents\Universidad-Javeriana\Trabajo de Grado ll\Sonidos\`
+- Originales largos: `<carpeta local de la tesis>\Sonidos\`
   (por ejemplo `Alarma-Fuego\fire-N.wav`). **No se borran nunca.**
 - Hallazgos que motivan el reentrenamiento:
   - El micro del reloj oye bajo (pico ~2000 de 32768 con altavoz de PC; ganancia PGA 36 dB, maximo 42)

@@ -44,6 +44,11 @@ La lista completa con titulo, autor y enlace de cada clip esta en
 `data/referencia/referencia-fsd50k-atribuciones.csv` (para publicar el modelo, citar a los autores CC-BY).
 Se quito el clip 128867 ("Microwave_usage", etiquetado Music por error). Cita: Fonseca et al., FSD50K, arXiv 2010.00475.
 
+### FSD50K: lista completa de autores
+[`atribuciones-fsd50k.csv`](atribuciones-fsd50k.csv) tiene titulo, autor, licencia (CC0 o CC-BY) y enlace de cada clip de FSD50K
+aprobado para el conjunto de datos (llantos, sirenas, alarmas y musica) o usado en la sesion de referencia. Los clips se cortaron en
+trozos de 1 s, se pasaron a 16 kHz mono y 16 bits, y algunos se reprodujeron por un parlante y se grabaron con el reloj.
+
 ### FSD50K para entrenar y evaluar alertas (clases `baby-crying`, `ambulance`, `fire`)
 - Solo clips CC0 y CC-BY aprobados por el usuario (decision `MANTENER`). Autor, licencia y enlace de cada uno (para citar los CC-BY):
   split `dev` en `data/fsd50k-dev/revision.csv`; split `eval` (llanto de bebe, 15 clips, 2026-11-25; ambulancia, 5 clips,

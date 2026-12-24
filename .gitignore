@@ -8,4 +8,8 @@ Thumbs.db
 .DS_Store
 
 # Grabaciones y audio de entrenamiento locales (no se suben)
-/audio-lab/data/
+/audio-lab/data/*
+# Las notas de la ronda si se versionan
+!/audio-lab/data/RESULTADOS.md
+!/audio-lab/data/SESIONES.md
+!/audio-lab/data/PLAN-GRABACION.md

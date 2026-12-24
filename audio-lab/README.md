@@ -18,7 +18,10 @@ firmware (ver [Separarlo en su propio repositorio](#separarlo-en-su-propio-repos
 | [`tools/analyze_session.py`](tools/analyze_session.py) | Resume una sesion de prueba del reloj: ventanas por clase y alertas por minuto (para comparar modelos) |
 | [`tools/make_reference.py`](tools/make_reference.py) | Une los audios de la lista en un solo WAV de referencia (ejemplo de lista: [`docs/referencia-ejemplo.txt`](docs/referencia-ejemplo.txt)) |
 | [`.claude/skills/retrain-sound-model/SKILL.md`](.claude/skills/retrain-sound-model/SKILL.md) | Guia paso a paso para reentrenar el modelo (skill de Claude Code) |
-| `data/` | Grabaciones y clips locales. **No se sube a git** (`.gitignore`) |
+| [`tools/exp5/`](tools/exp5/README.md) | Scripts de un solo uso del experimento 5 (repetidos, umbrales, comparar sesiones) |
+| [`data/RESULTADOS.md`](data/RESULTADOS.md), [`data/SESIONES.md`](data/SESIONES.md), [`data/PLAN-GRABACION.md`](data/PLAN-GRABACION.md) | Historial: resultados de los experimentos 1 a 5, sesiones grabadas y reparto de los datos |
+| [`ATRIBUCIONES.md`](ATRIBUCIONES.md), [`atribuciones-fsd50k.csv`](atribuciones-fsd50k.csv) | Licencias y autores de los audios |
+| `data/` (el resto) | Grabaciones y clips locales. **No se sube a git** (`.gitignore`) |
 
 ## Flujo de trabajo
 
@@ -32,7 +35,7 @@ La guia completa, con todos los pasos, la linea base y los criterios de aceptaci
    lo que el modelo *creyó*, no la verdad: la clase la decide quien escucha (o la sesión pura).
 4. **Preparar** los clips con `prepare_dataset.py` (1 s, mono, 16 kHz, nombre
    `<clase>.<fuente>.<número>.wav`, entrenamiento o prueba por fuente).
-5. **Subir** a Edge Impulse (proyecto *Baby-Crying-Detection*, id 535757), entrenar y evaluar con
+5. **Subir** a Edge Impulse (proyecto id 1176469), entrenar y evaluar con
    grabaciones que el modelo no vio.
 6. **Exportar** la biblioteca de Edge Impulse y reemplazar `smartwatch_project/components/ei_model`.
    Si cambian las clases, actualizar el firmware (ver abajo) y probar en el reloj.
