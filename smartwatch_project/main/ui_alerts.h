@@ -11,4 +11,8 @@ void ui_alerts_create(lv_obj_t *scr, lv_obj_t *anchor);
 // Solo se llama desde ui_task, con el lock de LVGL tomado.
 void ui_alerts_update(const char *label, int level);
 
+// Suena una alarma sin clase del catalogo: solo texto, sin icono. Va por delante de los "Posible..."
+// y por detras de las alertas de clase mas seguras. Tambien se quita sola a los 10 s.
+void ui_alerts_show_alarm(const char *text);
+
 #endif // UI_ALERTS_H

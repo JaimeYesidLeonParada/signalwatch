@@ -14,6 +14,7 @@
 ## Features
 
 - **On-device sound recognition.** An [Edge Impulse](https://edgeimpulse.com) model classifies 1 s of 16 kHz audio from the onboard microphone. Nothing leaves the watch.
+- **Any alarm by its pattern.** Besides the model, a signal-processing detector looks for repeated beeps or a steady high tone, so a smoke detector, a microwave or a timer raise "Alarm nearby" even if the model never heard them.
 - **Three alert classes today:** ambulance, baby crying and fire alarm. Adding a class is one row in [`alert_catalog.c`](smartwatch_project/main/alert_catalog.c).
 - **Graded confidence.** A sliding window of predictions turns a score into one of three messages ("Possible...", "It looks like...", "Alert!") so the watch does not cry wolf.
 - **Morse vibration.** Each class has its own letter (A, B, F) played on the vibration motor, so you can tell the alert apart without looking.
@@ -67,10 +68,10 @@ The firmware follows SOLID principles. Modules do not know each other: `app_init
 | Area | Files |
 |---|---|
 | Composition root | `app_init.c` |
-| Audio and AI | `bsp_es8311`, `ai_module`, `ei_wrapper`, `alert_module`, `alert_catalog`, `alert_dispatcher` |
+| Audio and AI | `bsp_es8311`, `ai_module`, `alarm_detector`, `ei_wrapper`, `alert_module`, `alert_catalog`, `alert_dispatcher` |
 | Hardware | `display_hw`, `i2c_bus`, `touch_module`, `button_module`, `rtc_module`, `battery_module`, `vibrator_module`, `imu_module` |
 | UI | `ui`, `ui_clock`, `ui_battery`, `ui_vu`, `ui_alerts`, `ui_notification`, `ui_settings`, `ui_sleep` |
-| Pure logic (unit tested) | `morse`, `rtc_codec`, `battery_math`, `clock_format`, `audio_level`, `audio_preroll`, `time_edit`, `alert_urgent`, `screen_policy`, `wrist_gesture`, plus `alert_module` and `alert_catalog` |
+| Pure logic (unit tested) | `morse`, `rtc_codec`, `battery_math`, `clock_format`, `audio_level`, `audio_preroll`, `time_edit`, `alert_urgent`, `screen_policy`, `wrist_gesture`, `screen_message`, `alert_expiry`, `tone_spectrum`, `alarm_pattern`, plus `alert_module` and `alert_catalog` |
 
 Logic that does not need hardware lives in its own file, so it can be tested on a PC. The hardware modules only call it. `alert_dispatcher` receives its outputs (UI and vibrator) from `app_init.c` instead of including them.
 
@@ -109,6 +110,9 @@ The unit tests run on the PC with gcc and [Unity](https://github.com/ThrowTheSwi
 | `screen_policy` | When the screen turns off and on: timeout, wake, counter wrap-around |
 | `screen_message` | Which warning text is shown: alerts first, loud noise text gone after 15 s |
 | `alert_expiry` | An alert leaves the screen after 10 s without hearing it again |
+| `tone_spectrum` | Finding a clear tone in 32 ms of audio, integer FFT |
+| `alarm_pattern` | Regular beeps and steady tones are alarms; irregular beeps, low tones and music notes are not |
+| `alarm_detector` | From raw audio to the alarm call |
 | `wrist_gesture` | Raise-the-wrist detection: lowered arm first, held still, no false triggers |
 | `audio_level`, `audio_preroll` | Audio level and the pre-trigger buffer order |
 | `alert_dispatcher` | When to vibrate and notify, with fake outputs |

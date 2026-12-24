@@ -14,7 +14,7 @@ extern "C" {
 //   2. Si no hay alertas, el aviso suelto ("Ruido fuerte cerca!"), que se borra solo.
 // Asi un ruido fuerte nunca tapa una alerta.
 
-#define SCREEN_MESSAGE_ALERT_SLOTS      8
+#define SCREEN_MESSAGE_ALERT_SLOTS      9
 #define SCREEN_MESSAGE_NOTICE_LEN       48
 
 // Cuanto dura en pantalla un aviso suelto.

@@ -10,8 +10,14 @@
 
 extern const lv_font_t fa_icons_32;
 
-_Static_assert(ALERT_CATALOG_MAX <= SCREEN_MESSAGE_ALERT_SLOTS, "screen_message: subir SCREEN_MESSAGE_ALERT_SLOTS");
-_Static_assert(ALERT_CATALOG_MAX <= ALERT_EXPIRY_SLOTS, "alert_expiry: subir ALERT_EXPIRY_SLOTS");
+// La alarma sin clase ocupa el lugar siguiente al ultimo del catalogo.
+#define ALARM_SLOT  ALERT_CATALOG_MAX
+// Prioridad del texto: LOW 2, alarma 3, MEDIUM 4, HIGH 6.
+#define CLASS_PRIORITY(level)  ((level) * 2)
+#define ALARM_PRIORITY         (CLASS_PRIORITY(ALERT_LOW) + 1)
+
+_Static_assert(ALARM_SLOT < SCREEN_MESSAGE_ALERT_SLOTS, "screen_message: subir SCREEN_MESSAGE_ALERT_SLOTS");
+_Static_assert(ALARM_SLOT < ALERT_EXPIRY_SLOTS, "alert_expiry: subir ALERT_EXPIRY_SLOTS");
 
 // Un icono por cada clase del catalogo, con el mismo indice.
 static lv_obj_t * alert_icons[ALERT_CATALOG_MAX];
@@ -20,7 +26,7 @@ static alert_expiry_t expiry;
 static void update_alert_text(size_t idx, alert_level_t level)
 {
     if (level >= ALERT_LOW && level <= ALERT_HIGH) {
-        ui_notification_set_alert((int)idx, level, alert_catalog_get(idx)->msg[level - ALERT_LOW]);
+        ui_notification_set_alert((int)idx, CLASS_PRIORITY(level), alert_catalog_get(idx)->msg[level - ALERT_LOW]);
     } else {
         ui_notification_set_alert((int)idx, 0, NULL);
     }
@@ -63,6 +69,9 @@ static void on_check(lv_timer_t *timer)
             show_level(i, ALERT_NONE);
         }
     }
+    if (alert_expiry_check(&expiry, ALARM_SLOT, lv_tick_get())) {
+        ui_notification_set_alert(ALARM_SLOT, 0, NULL);
+    }
 }
 
 void ui_alerts_create(lv_obj_t *scr, lv_obj_t *anchor)
@@ -83,6 +92,12 @@ void ui_alerts_create(lv_obj_t *scr, lv_obj_t *anchor)
     }
 
     lv_timer_create(on_check, CHECK_PERIOD_MS, NULL);
+}
+
+void ui_alerts_show_alarm(const char *text)
+{
+    alert_expiry_update(&expiry, ALARM_SLOT, true, lv_tick_get());
+    ui_notification_set_alert(ALARM_SLOT, ALARM_PRIORITY, text);
 }
 
 void ui_alerts_update(const char *label, int level)

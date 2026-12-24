@@ -54,6 +54,15 @@ static void fake_alert_icon(const char *label, int level)
 
 static int   wake_count;
 
+static int   alarm_count;
+static const char *alarm_text;
+
+static void fake_alarm(const char *text)
+{
+    alarm_text = text;
+    alarm_count++;
+}
+
 static void fake_wake_screen(void)
 {
     wake_count++;
@@ -65,13 +74,14 @@ static const alert_outputs_t OUTPUTS = {
     .alert_icon    = fake_alert_icon,
     .notification  = fake_notification,
     .vibrate_morse = fake_vibrate,
+    .alarm         = fake_alarm,
     .wake_screen   = fake_wake_screen,
 };
 
 void setUp(void)
 {
     audio_level_count = notification_count = vibration_count = inference_count = icon_count = 0;
-    wake_count = 0;
+    wake_count = alarm_count = 0;
     alert_dispatcher_init(&OUTPUTS);
 }
 
@@ -283,12 +293,65 @@ static void test_loud_sound_wakes_the_screen_only_when_it_starts(void)
     TEST_ASSERT_EQUAL(2, wake_count);
 }
 
+// --- Alarmas por su patron ---------------------------------------------------
+
+static void test_alarm_shows_its_text_vibrates_and_wakes_the_screen(void)
+{
+    alert_dispatcher_on_alarm(1000);
+    TEST_ASSERT_EQUAL(1, alarm_count);
+    TEST_ASSERT_EQUAL_STRING("Alarma sonando cerca", alarm_text);
+    TEST_ASSERT_EQUAL(1, vibration_count);
+    TEST_ASSERT_EQUAL_STRING("O", vibrations[0]);
+    TEST_ASSERT_EQUAL(1, wake_count);
+}
+
+// Mientras siga, el texto se renueva siempre pero la vibracion solo cada 6 s.
+static void test_alarm_vibrates_again_only_after_a_pause(void)
+{
+    alert_dispatcher_on_alarm(1000);
+    alert_dispatcher_on_alarm(6999);
+    TEST_ASSERT_EQUAL(2, alarm_count);
+    TEST_ASSERT_EQUAL(1, vibration_count);
+    alert_dispatcher_on_alarm(7000);
+    TEST_ASSERT_EQUAL(2, vibration_count);
+    TEST_ASSERT_EQUAL(2, wake_count);
+}
+
+// Si el modelo acaba de decir fuego, su vibracion (F) manda; pasado un rato la alarma vibra.
+static void test_alarm_does_not_vibrate_right_after_a_fire_alert(void)
+{
+    ei_wrapper_result_t fire = single("fire", 0.9f);
+    fire.timestamp_ms = 5000;
+    alert_dispatcher_on_classification(&fire);
+    alert_dispatcher_on_classification(&fire);
+    TEST_ASSERT_EQUAL(1, vibration_count);
+
+    alert_dispatcher_on_alarm(8000);
+    TEST_ASSERT_EQUAL(1, alarm_count);
+    TEST_ASSERT_EQUAL(1, vibration_count);
+    alert_dispatcher_on_alarm(15000);
+    TEST_ASSERT_EQUAL(2, vibration_count);
+    TEST_ASSERT_EQUAL_STRING("O", vibrations[1]);
+}
+
+// Solo el fuego la calla: un llanto o una sirena no ocultan otra alarma.
+static void test_other_classes_do_not_silence_the_alarm(void)
+{
+    ei_wrapper_result_t baby = single("baby-crying", 0.95f);
+    baby.timestamp_ms = 5000;
+    alert_dispatcher_on_classification(&baby);
+    alert_dispatcher_on_classification(&baby);
+    alert_dispatcher_on_alarm(6000);
+    TEST_ASSERT_EQUAL(2, vibration_count);
+}
+
 // Una salida sin conectar se ignora en vez de romper.
 static void test_missing_outputs_are_ignored(void)
 {
     alert_dispatcher_init(NULL);
     ei_wrapper_result_t r = single(catalog_label(0), 0.9f);
     alert_dispatcher_on_audio_level(95);
+    alert_dispatcher_on_alarm(0);
     alert_dispatcher_on_classification(&r);
     TEST_ASSERT_EQUAL(0, audio_level_count + notification_count + vibration_count + inference_count + icon_count);
 }
@@ -309,6 +372,10 @@ int main(void)
     RUN_TEST(test_class_alert_wakes_the_screen);
     RUN_TEST(test_weak_or_unknown_detections_do_not_wake_the_screen);
     RUN_TEST(test_loud_sound_wakes_the_screen_only_when_it_starts);
+    RUN_TEST(test_alarm_shows_its_text_vibrates_and_wakes_the_screen);
+    RUN_TEST(test_alarm_vibrates_again_only_after_a_pause);
+    RUN_TEST(test_alarm_does_not_vibrate_right_after_a_fire_alert);
+    RUN_TEST(test_other_classes_do_not_silence_the_alarm);
     RUN_TEST(test_missing_outputs_are_ignored);
     return UNITY_END();
 }

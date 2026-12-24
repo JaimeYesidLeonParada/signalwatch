@@ -12,7 +12,7 @@ extern "C" {
 // El modelo solo clasifica cuando hay sonido, asi que en silencio nadie avisa de que la alerta
 // termino; quien no oye la veria en pantalla sin saber que el sonido ya se fue.
 
-#define ALERT_EXPIRY_SLOTS  8
+#define ALERT_EXPIRY_SLOTS  9
 
 // Tiempo sin volver a oir una alerta tras el que se da por terminada.
 #define ALERT_EXPIRY_MS     10000u

@@ -36,6 +36,7 @@ typedef enum {
     UI_MSG_AUDIO_LEVEL,
     UI_MSG_ALERT_ICON,
     UI_MSG_NOTIFICATION,
+    UI_MSG_ALARM,
     UI_MSG_WAKE,
     UI_MSG_BUTTON,
 } ui_msg_type_t;
@@ -49,6 +50,7 @@ typedef struct {
         struct { int level; } audio_level;
         struct { char label[32]; int level; } alert_icon;
         struct { char notification[48];} notification;
+        struct { const char *text; } alarm;
     } data;
 } ui_msg_t;
 
@@ -89,6 +91,10 @@ static void ui_handle_msg(const ui_msg_t *msg)
 
         case UI_MSG_NOTIFICATION:
         ui_notification_show_text(msg->data.notification.notification);
+        break;
+
+        case UI_MSG_ALARM:
+        ui_alerts_show_alarm(msg->data.alarm.text);
         break;
 
         case UI_MSG_WAKE:
@@ -273,6 +279,12 @@ void ui_post_notification_msg(const char *text)
 {
     ui_msg_t msg = { .type = UI_MSG_NOTIFICATION };
     strncpy(msg.data.notification.notification, text, sizeof(msg.data.notification.notification) - 1);
+    xQueueSend(ui_queue, &msg, 0);
+}
+
+void ui_post_alarm_msg(const char *text)
+{
+    ui_msg_t msg = { .type = UI_MSG_ALARM, .data.alarm = { text } };
     xQueueSend(ui_queue, &msg, 0);
 }
 
