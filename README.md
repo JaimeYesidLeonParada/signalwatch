@@ -143,3 +143,5 @@ Done: set date and time from the watch (touch), LVGL lock when registering the t
 ## License
 
 The firmware is released under the [MIT License](LICENSE). The Edge Impulse SDK in `smartwatch_project/components/ei_model` and the fonts keep their own licenses.
+
+The sound model was trained with public and self-recorded audio. Sources, authors and licenses (including the CC-BY credits, and the ones whose license is still to be confirmed) are listed in [`ATRIBUCIONES.md`](https://github.com/JaimeYesidLeonParada/signalwatch/blob/audio-lab/audio-lab/ATRIBUCIONES.md) on the [`audio-lab`](https://github.com/JaimeYesidLeonParada/signalwatch/tree/audio-lab) branch, which holds the training tools and notes.
