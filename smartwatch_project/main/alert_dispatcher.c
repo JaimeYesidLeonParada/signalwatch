@@ -43,6 +43,8 @@ void alert_dispatcher_on_audio_level(int level_pct)
     if (is_loud && !was_loud) {
         if (outputs.vibrate_morse) outputs.vibrate_morse("I");
         if (outputs.notification)  outputs.notification("Ruido fuerte cerca!");
+        // Solo al empezar el ruido: si dura, la pantalla se apaga con su tiempo normal.
+        if (outputs.wake_screen)   outputs.wake_screen();
     }
     was_loud = is_loud;
 }
@@ -66,7 +68,7 @@ void alert_dispatcher_on_classification(const ei_wrapper_result_t *result)
             if (morse != NULL && outputs.vibrate_morse) {
                 outputs.vibrate_morse(morse);
             }
-            // Solo las clases del catalogo encienden la pantalla; el ruido fuerte no.
+            // De las clases del modelo, solo las del catalogo encienden la pantalla.
             if (morse != NULL && outputs.wake_screen) {
                 outputs.wake_screen();
             }

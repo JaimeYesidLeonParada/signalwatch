@@ -267,12 +267,20 @@ static void test_weak_or_unknown_detections_do_not_wake_the_screen(void)
     TEST_ASSERT_EQUAL(0, wake_count);
 }
 
-// El ruido fuerte avisa y vibra, pero no enciende la pantalla.
-static void test_loud_sound_does_not_wake_the_screen(void)
+// El ruido fuerte enciende la pantalla solo al empezar: mientras siga fuerte no la vuelve a
+// encender, y tras bajar y subir otra vez si.
+static void test_loud_sound_wakes_the_screen_only_when_it_starts(void)
 {
-    alert_dispatcher_on_audio_level(95);
-    TEST_ASSERT_EQUAL(1, vibration_count);
+    alert_dispatcher_on_audio_level(89);
     TEST_ASSERT_EQUAL(0, wake_count);
+
+    alert_dispatcher_on_audio_level(95);
+    alert_dispatcher_on_audio_level(100);
+    TEST_ASSERT_EQUAL(1, wake_count);
+
+    alert_dispatcher_on_audio_level(10);
+    alert_dispatcher_on_audio_level(95);
+    TEST_ASSERT_EQUAL(2, wake_count);
 }
 
 // Una salida sin conectar se ignora en vez de romper.
@@ -300,7 +308,7 @@ int main(void)
     RUN_TEST(test_inference_message_carries_the_best_class);
     RUN_TEST(test_class_alert_wakes_the_screen);
     RUN_TEST(test_weak_or_unknown_detections_do_not_wake_the_screen);
-    RUN_TEST(test_loud_sound_does_not_wake_the_screen);
+    RUN_TEST(test_loud_sound_wakes_the_screen_only_when_it_starts);
     RUN_TEST(test_missing_outputs_are_ignored);
     return UNITY_END();
 }
