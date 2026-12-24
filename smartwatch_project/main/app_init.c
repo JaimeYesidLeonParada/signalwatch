@@ -87,6 +87,7 @@ void app_init(void)
         .on_audio_level    = alert_dispatcher_on_audio_level,
         .on_classification = alert_dispatcher_on_classification,
         .on_window         = audio_diag_on_window,
+        .on_chunk          = audio_diag_on_chunk,
     };
     ai_module_start(bsp_es8311_get_input_dev(), &ai_listener);
 
