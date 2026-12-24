@@ -18,18 +18,30 @@ static const char *TAG = "alert_dispatcher";
 
 static const char *const ALERT_LEVEL_NAMES[] = { "NONE", "LOW", "MEDIUM", "HIGH" };
 
+// Ultima vibracion de una alerta, para no repetirla mientras el sonido siga.
+typedef struct {
+    bool vibrated;
+    uint32_t last_ms;
+} vibration_pause_t;
+
 static alert_outputs_t outputs;
 static bool was_loud = false;
 // Las escriben tareas distintas (captura y clasificacion), pero cada una tiene un solo dueno.
-static uint32_t last_alarm_ms;
-static bool alarm_notified;
+static vibration_pause_t alarm_pause;
+static vibration_pause_t class_pause[ALERT_CATALOG_MAX];   // mismo indice que el catalogo
 static volatile uint32_t last_fire_ms;
 static volatile bool fire_notified;
 
-static const char *morse_for_alert_label(const char *label)
+// Vibra si ya paso repeat_ms desde la ultima vez. Si el motor esta ocupado no cuenta como vibrada:
+// se reintenta en la siguiente deteccion, sin esperar la pausa. Devuelve si vibro.
+static bool vibrate_with_pause(vibration_pause_t *pause, const char *morse, uint32_t repeat_ms, uint32_t now_ms)
 {
-    int idx = alert_catalog_index_of(label);
-    return (idx >= 0) ? alert_catalog_get((size_t)idx)->morse : NULL;
+    // La resta sin signo es correcta aunque now_ms haya dado la vuelta.
+    if (pause->vibrated && (uint32_t)(now_ms - pause->last_ms) < repeat_ms) return false;
+    if (outputs.vibrate_morse == NULL || !outputs.vibrate_morse(morse)) return false;
+    pause->vibrated = true;
+    pause->last_ms = now_ms;
+    return true;
 }
 
 static int vibrate_pct_for_label(const char *label)
@@ -45,7 +57,8 @@ void alert_dispatcher_init(const alert_outputs_t *out)
 
     alert_module_init();
     was_loud = false;
-    alarm_notified = false;
+    memset(&alarm_pause, 0, sizeof(alarm_pause));
+    memset(class_pause, 0, sizeof(class_pause));
     fire_notified = false;
 }
 
@@ -53,14 +66,12 @@ void alert_dispatcher_on_alarm(uint32_t now_ms)
 {
     if (outputs.alarm) outputs.alarm(ALARM_TEXT);
 
-    // Las restas sin signo son correctas aunque now_ms haya dado la vuelta.
+    if (outputs.wake_screen) outputs.wake_screen();
+
     if (fire_notified && (uint32_t)(now_ms - last_fire_ms) < FIRE_PRIORITY_MS) return;
-    if (alarm_notified && (uint32_t)(now_ms - last_alarm_ms) < ALARM_REPEAT_MS) return;
-    alarm_notified = true;
-    last_alarm_ms = now_ms;
-    ESP_LOGI(TAG, "alarma reconocida por su patron");
-    if (outputs.vibrate_morse) outputs.vibrate_morse(ALARM_MORSE);
-    if (outputs.wake_screen)   outputs.wake_screen();
+    if (vibrate_with_pause(&alarm_pause, ALARM_MORSE, ALARM_REPEAT_MS, now_ms)) {
+        ESP_LOGI(TAG, "alarma reconocida por su patron");
+    }
 }
 
 void alert_dispatcher_on_audio_level(int level_pct)
@@ -92,18 +103,16 @@ void alert_dispatcher_on_classification(const ei_wrapper_result_t *result)
         if (outputs.alert_icon) outputs.alert_icon(label, (int)lvl);
 
         if (lvl == ALERT_HIGH || lvl == ALERT_MEDIUM) {
-            const char *morse = morse_for_alert_label(label);
+            // Solo las clases del catalogo avisan (noise y speech no).
+            int idx = alert_catalog_index_of(label);
+            if (idx < 0) continue;
             if (strcmp(label, FIRE_LABEL) == 0) {
                 last_fire_ms = result->timestamp_ms;
                 fire_notified = true;
             }
-            if (morse != NULL && outputs.vibrate_morse) {
-                outputs.vibrate_morse(morse);
-            }
-            // De las clases del modelo, solo las del catalogo encienden la pantalla.
-            if (morse != NULL && outputs.wake_screen) {
-                outputs.wake_screen();
-            }
+            const alert_class_t *c = alert_catalog_get((size_t)idx);
+            vibrate_with_pause(&class_pause[idx], c->morse, c->repeat_ms, result->timestamp_ms);
+            if (outputs.wake_screen) outputs.wake_screen();   // en cada deteccion: sigue encendida
         }
     }
 }

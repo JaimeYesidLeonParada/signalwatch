@@ -2,6 +2,7 @@
 #define ALERT_DISPATCHER_H
 
 #include "ei_wrapper.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -15,7 +16,7 @@ typedef struct {
     void (*inference)(const char *label, float confidence);  // la mejor clase de cada clasificacion
     void (*alert_icon)(const char *label, int level);        // nivel (alert_level_t) de cada clase
     void (*notification)(const char *text);                  // texto suelto en pantalla
-    void (*vibrate_morse)(const char *text);                 // texto a vibrar en morse
+    bool (*vibrate_morse)(const char *text);                 // texto a vibrar en morse; false si no pudo (motor ocupado)
     void (*alarm)(const char *text);                         // suena una alarma cualquiera; text no se copia
     void (*wake_screen)(void);                               // una alerta de clase o un ruido fuerte piden la pantalla encendida
 } alert_outputs_t;
@@ -30,7 +31,7 @@ void alert_dispatcher_init(const alert_outputs_t *outputs);
 void alert_dispatcher_on_audio_level(int level_pct);
 
 // Se oye una alarma por su patron (alarm_detector), en now_ms. Se puede repetir mientras siga:
-// vibra y enciende la pantalla cada cierto tiempo. Si el modelo acaba de avisar de fuego no vibra,
+// enciende la pantalla y vibra cada cierto tiempo. Si el modelo acaba de avisar de fuego no vibra,
 // porque ese aviso es mas concreto.
 void alert_dispatcher_on_alarm(uint32_t now_ms);
 

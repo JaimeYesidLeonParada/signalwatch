@@ -56,15 +56,15 @@ void vibrator_task_start(void)
     xTaskCreate(vibrator_task, "vibrator_task", 2048, NULL, VIBRATOR_TASK_PRIORITY, NULL);
 }
 
-void vibration_morse_play(const char *text)
+bool vibration_morse_play(const char *text)
 {
     if (vibrator_busy) {
-        return;
+        return false;
     }
 
     vibrator_message_t buf;
     strncpy(buf, text, sizeof(buf) - 1);
     buf[sizeof(buf) - 1] = '\0';
 
-    xQueueSend(vibration_queue, buf, 0);
+    return xQueueSend(vibration_queue, buf, 0) == pdTRUE;
 }

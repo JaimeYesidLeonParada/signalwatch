@@ -52,6 +52,7 @@ static void test_every_class_has_all_its_fields(void)
         TEST_ASSERT_TRUE(c->label[0] != '\0');
         TEST_ASSERT_TRUE(c->morse[0] != '\0');
         TEST_ASSERT_TRUE(c->glyph[0] != '\0');
+        TEST_ASSERT_TRUE(c->repeat_ms > 0);
         for (int level = 0; level < 3; level++) {
             TEST_ASSERT_NOT_NULL(c->msg[level]);
             TEST_ASSERT_TRUE(c->msg[level][0] != '\0');

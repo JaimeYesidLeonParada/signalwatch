@@ -2,6 +2,7 @@
 #define ALERT_CATALOG_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -18,6 +19,7 @@ typedef struct {
     const char *glyph;   // icono (UTF-8) de la fuente fa_icons_32
     const char *msg[3];  // texto en pantalla: [0]=LOW, [1]=MEDIUM, [2]=HIGH
     int vibrate_pct;     // confianza promedio (%) desde la que vibra; depende del modelo cargado
+    uint16_t repeat_ms;  // mientras siga, la vibracion se repite como mucho cada tanto
 } alert_class_t;
 
 size_t alert_catalog_count(void);

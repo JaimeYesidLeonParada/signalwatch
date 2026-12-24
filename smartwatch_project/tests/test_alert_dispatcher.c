@@ -33,9 +33,13 @@ static void fake_notification(const char *text)
     strcpy(notifications[notification_count++], text);
 }
 
-static void fake_vibrate(const char *text)
+static bool motor_busy;
+
+static bool fake_vibrate(const char *text)
 {
+    if (motor_busy) return false;
     strcpy(vibrations[vibration_count++], text);
+    return true;
 }
 
 static void fake_inference(const char *label, float confidence)
@@ -82,6 +86,7 @@ void setUp(void)
 {
     audio_level_count = notification_count = vibration_count = inference_count = icon_count = 0;
     wake_count = alarm_count = 0;
+    motor_busy = false;
     alert_dispatcher_init(&OUTPUTS);
 }
 
@@ -293,6 +298,78 @@ static void test_loud_sound_wakes_the_screen_only_when_it_starts(void)
     TEST_ASSERT_EQUAL(2, wake_count);
 }
 
+// --- Pausa entre vibraciones -------------------------------------------------
+
+// Una deteccion muy segura en now_ms. Hacen falta dos seguidas para que sea alerta.
+static void hear(const char *label, uint32_t now_ms)
+{
+    ei_wrapper_result_t r = single(label, 0.95f);
+    r.timestamp_ms = now_ms;
+    alert_dispatcher_on_classification(&r);
+}
+
+static void test_ambulance_and_baby_repeat_every_10_seconds(void)
+{
+    const char *const labels[] = { "ambulance", "baby-crying" };
+    for (int i = 0; i < 2; i++) {
+        setUp();
+        hear(labels[i], 1000);
+        hear(labels[i], 3000);               // primera vibracion
+        hear(labels[i], 8000);
+        hear(labels[i], 12999);
+        TEST_ASSERT_EQUAL(1, vibration_count);
+        hear(labels[i], 13000);
+        TEST_ASSERT_EQUAL(2, vibration_count);
+    }
+}
+
+static void test_fire_repeats_every_5_seconds(void)
+{
+    hear("fire", 1000);
+    hear("fire", 3000);
+    hear("fire", 7999);
+    TEST_ASSERT_EQUAL(1, vibration_count);
+    hear("fire", 8000);
+    TEST_ASSERT_EQUAL(2, vibration_count);
+}
+
+// La pausa es de cada clase: una sirena no retrasa el aviso de fuego.
+static void test_each_class_has_its_own_pause(void)
+{
+    hear("ambulance", 1000);
+    hear("ambulance", 2000);
+    hear("fire", 3000);
+    hear("fire", 4000);
+    TEST_ASSERT_EQUAL(2, vibration_count);
+    TEST_ASSERT_EQUAL_STRING("A", vibrations[0]);
+    TEST_ASSERT_EQUAL_STRING("F", vibrations[1]);
+}
+
+// Durante la pausa la pantalla sigue encendida y el icono al dia.
+static void test_the_pause_does_not_affect_the_screen(void)
+{
+    hear("ambulance", 1000);
+    hear("ambulance", 2000);
+    hear("ambulance", 4000);
+    TEST_ASSERT_EQUAL(1, vibration_count);
+    TEST_ASSERT_EQUAL(2, wake_count);
+    TEST_ASSERT_EQUAL(3, icon_count);
+}
+
+// Si el motor estaba ocupado, se reintenta en la siguiente deteccion sin esperar la pausa.
+static void test_a_rejected_vibration_is_retried(void)
+{
+    motor_busy = true;
+    hear("ambulance", 1000);
+    hear("ambulance", 2000);
+    alert_dispatcher_on_alarm(2500);
+    TEST_ASSERT_EQUAL(0, vibration_count);
+    motor_busy = false;
+    hear("ambulance", 4000);
+    alert_dispatcher_on_alarm(4500);
+    TEST_ASSERT_EQUAL(2, vibration_count);
+}
+
 // --- Alarmas por su patron ---------------------------------------------------
 
 static void test_alarm_shows_its_text_vibrates_and_wakes_the_screen(void)
@@ -314,7 +391,7 @@ static void test_alarm_vibrates_again_only_after_a_pause(void)
     TEST_ASSERT_EQUAL(1, vibration_count);
     alert_dispatcher_on_alarm(7000);
     TEST_ASSERT_EQUAL(2, vibration_count);
-    TEST_ASSERT_EQUAL(2, wake_count);
+    TEST_ASSERT_EQUAL(3, wake_count);   // la pantalla se renueva siempre
 }
 
 // Si el modelo acaba de decir fuego, su vibracion (F) manda; pasado un rato la alarma vibra.
@@ -372,6 +449,11 @@ int main(void)
     RUN_TEST(test_class_alert_wakes_the_screen);
     RUN_TEST(test_weak_or_unknown_detections_do_not_wake_the_screen);
     RUN_TEST(test_loud_sound_wakes_the_screen_only_when_it_starts);
+    RUN_TEST(test_ambulance_and_baby_repeat_every_10_seconds);
+    RUN_TEST(test_fire_repeats_every_5_seconds);
+    RUN_TEST(test_each_class_has_its_own_pause);
+    RUN_TEST(test_the_pause_does_not_affect_the_screen);
+    RUN_TEST(test_a_rejected_vibration_is_retried);
     RUN_TEST(test_alarm_shows_its_text_vibrates_and_wakes_the_screen);
     RUN_TEST(test_alarm_vibrates_again_only_after_a_pause);
     RUN_TEST(test_alarm_does_not_vibrate_right_after_a_fire_alert);
