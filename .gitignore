@@ -6,3 +6,6 @@
 .idea/
 Thumbs.db
 .DS_Store
+
+# Datos locales de entrenamiento (rama audio-lab); no se suben
+/audio-lab/
